@@ -31,25 +31,44 @@ app.get("/api/products", (req: Request, res: Response) => {
 
     const { category } = req.query;
 
-    const minPrice = Number(req.query.minPrice);
-    const maxPrice = Number(req.query.maxPrice);
+    const minPriceParam = req.query.minPrice;
+    const maxPriceParam = req.query.maxPrice;
 
-    console.log(minPrice + " " + maxPrice)
+
 
     let result = products;
 
     if (typeof category === "string") {
-        result = products.filter(
+        result = result.filter(
             product => product.category === category
         );
-        console.log("hi1");
     }
-    if (typeof minPrice === "number" && typeof maxPrice === "number") {
-        result = products.filter(
-            product => Number(product.price) > minPrice && Number(product.price) < maxPrice 
-        );
-        console.log(result);
+    if (typeof minPriceParam === "string") {
+
+        const minPrice = Number(minPriceParam)
+
+        if(Number.isFinite(minPrice)){
+          result = result.filter(
+              product => product.price >= minPrice,
+          );
+        }
+
       }
+
+
+    if (typeof maxPriceParam === "string") {
+
+        const maxPrice = Number(maxPriceParam)
+
+
+        if(Number.isFinite(maxPrice)){
+          result = result.filter(
+              product => product.price <= maxPrice
+          );
+        }
+
+      }
+
 
     if(result.length == 0){
       return res.status(404).json({
