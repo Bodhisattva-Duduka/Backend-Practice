@@ -15,12 +15,18 @@ const products = [
     },
     {
         id: 2,
+        name: "Samsung Galaxy S25FE",
+        price: 35000,
+        category: "electronics"
+    },
+    {
+        id: 3,
         name: "iPhone 17",
         price: 89999,
         category: "electronics"
     },
     {
-        id: 3,
+        id: 4,
         name: "Nike Air Max",
         price: 5999,
         category: "fashion"
@@ -34,6 +40,7 @@ app.get("/api/products", (req: Request, res: Response) => {
     const minPriceParam = req.query.minPrice;
     const maxPriceParam = req.query.maxPrice;
 
+    const sort = req.query.sort
 
 
     let result = products;
@@ -43,6 +50,8 @@ app.get("/api/products", (req: Request, res: Response) => {
             product => product.category === category
         );
     }
+
+
     if (typeof minPriceParam === "string") {
 
         const minPrice = Number(minPriceParam)
@@ -69,6 +78,11 @@ app.get("/api/products", (req: Request, res: Response) => {
 
       }
 
+    if (typeof sort === "string"){
+      if(sort === "price"){
+        result = result.sort((a,b) => a.price - b.price)
+      }
+    }
 
     if(result.length == 0){
       return res.status(404).json({
