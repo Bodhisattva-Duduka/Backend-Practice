@@ -1,4 +1,5 @@
-import express, { type Request, type Response } from "express";
+import express, { type Request, type Response, type NextFunction } from "express";
+import morgan from "morgan";
 
 const app = express();
 
@@ -32,6 +33,13 @@ const products = [
         category: "fashion"
     }
 ];
+
+app.use((req : Request, res : Response , next : NextFunction) => {
+    console.log(`originalURL: ${req.originalUrl} method: ${req.method}`);
+
+    next();
+})
+
 
 app.get("/api/products", (req: Request, res: Response) => {
 
