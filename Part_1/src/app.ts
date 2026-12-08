@@ -1,11 +1,13 @@
-import express, { type Request, type Response, type NextFunction } from "express";
+import express, { type ErrorRequestHandler, type Request, type Response, type NextFunction } from "express";
 import morgan from "morgan";
+import productRouter from "./routes/products.services";
 
 const app = express();
 
 const PORT = 3000;
 
 app.use(express.json());
+
 
 const products = [
     {
@@ -33,6 +35,27 @@ const products = [
         category: "fashion"
     }
 ];
+
+// app.use((req, res, next) => {
+//   console.log("Middleware 2");
+
+//   const error = new Error("Something failed");
+
+//   next(error);
+// });
+
+// const errorHandler : ErrorRequestHandler = (err , req, res ,next ) => {
+//     console.log("Error handler executed");
+
+//     res.status(500).json({
+//         message: err.message,
+//     });
+// }
+
+// app.use(errorHandler)
+
+
+app.use('/api/products' , productRouter)
 
 app.use((req : Request, res : Response , next : NextFunction) => {
     console.log(`originalURL: ${req.originalUrl} method: ${req.method}`);
@@ -117,28 +140,28 @@ app.get("/api/products/featured", (req: Request, res: Response) => {
 
 });
 
-app.get("/api/products/:productId", (req: Request, res: Response) => {
+// app.get("/api/products/:productId", (req: Request, res: Response) => {
 
-    const productId = Number(req.params.productId);
+//     const productId = Number(req.params.productId);
 
-    const product = products.find(
-        product => product.id === productId
-    );
+//     const product = products.find(
+//         product => product.id === productId
+//     );
 
-    if (!product) {
-        res.status(404).json({
-            success: false,
-            message: "Product not found"
-        });
-        return;
-    }
+//     if (!product) {
+//         res.status(404).json({
+//             success: false,
+//             message: "Product not found"
+//         });
+//         return;
+//     }
 
-    res.status(200).json({
-        success: true,
-        data: product
-    });
+//     res.status(200).json({
+//         success: true,
+//         data: product
+//     });
 
-});
+// });
 
 app.post("/api/products", (req: Request, res: Response) => {
 
