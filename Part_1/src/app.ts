@@ -55,7 +55,7 @@ const products = [
 // app.use(errorHandler)
 
 
-app.use('/api/products' , productRouter)
+// app.use('/api/products' , productRouter)
 
 app.use((req : Request, res : Response , next : NextFunction) => {
     console.log(`originalURL: ${req.originalUrl} method: ${req.method}`);
@@ -81,6 +81,7 @@ app.get("/api/products", (req: Request, res: Response) => {
             product => product.category === category
         );
     }
+
 
 
     if (typeof minPriceParam === "string") {

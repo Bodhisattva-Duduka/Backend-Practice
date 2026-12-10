@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon --watch src --ext ts,json --exec tsx src/app.ts",
     "start": "tsx src/app.ts",
+    "debug:inspect": "node --inspect=127.0.0.1:9229 --enable-source-maps --import tsx src/app.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
