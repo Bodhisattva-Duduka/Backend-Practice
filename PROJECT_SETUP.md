@@ -37,10 +37,10 @@ pnpm add -D typescript tsx nodemon @types/node @types/express
 Run these commands from the project root:
 
 ```sh
-npm pkg set 'scripts.dev=nodemon --watch src --ext ts,json --exec tsx src/app.ts'
-npm pkg set 'scripts.start=tsx src/app.ts'
+npm pkg set 'scripts.dev=nodemon --watch src --ext ts,json --exec tsx src/server.ts'
+npm pkg set 'scripts.start=tsx src/server.ts'
 npm pkg set 'scripts.typecheck=tsc --noEmit'
-npm pkg set 'scripts.debug:inspect=node --inspect=127.0.0.1:9229 --enable-source-maps --import tsx src/app.ts'
+npm pkg set 'scripts.debug:inspect=node --inspect=127.0.0.1:9229 --enable-source-maps --import tsx src/server.ts'
 ```
 
 `dev` runs with automatic restarts, `start` runs once, `typecheck` checks types, and `debug:inspect` starts Node with its Inspector for VS Code to attach to. Keep any scripts npm created or that you added separately.
@@ -68,19 +68,20 @@ Create `tsconfig.json` in the project root:
 
 `sourceMap` and `inlineSources` help VS Code map breakpoints to TypeScript. `noEmit` prevents `tsc` from writing generated JavaScript; `tsx` handles runtime execution.
 
-## 5. Create the server entry point
+## 5. Create the app and server entry point
+
+Keep the Express app and the process that starts it in separate files. The npm scripts above run `src/server.ts`; `src/app.ts` defines and exports the app.
 
 ```sh
 mkdir -p src
 ```
 
-Create `src/app.ts` with this minimal API:
+Create `src/app.ts` with the API routes:
 
 ```ts
 import express from "express";
 
 const app = express();
-const port = Number(process.env.PORT ?? 3000);
 
 app.use(express.json());
 
@@ -92,12 +93,22 @@ app.post("/echo", (req, res) => {
   res.status(201).json({ received: req.body });
 });
 
+export default app;
+```
+
+Create `src/server.ts` to start listening:
+
+```ts
+import app from "./app.js";
+
+const port = Number(process.env.PORT ?? 3000);
+
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
 ```
 
-The `PORT` environment variable is optional; the app uses port `3000` when it is not set. `express.json()` parses JSON request bodies and must be registered before routes that use `req.body`.
+The `PORT` environment variable is optional; the server uses port `3000` when it is not set. Keep `app.listen()` in `server.ts` so importing the app for tests or other tools does not start another server. `express.json()` parses JSON request bodies and must be registered before routes that use `req.body`.
 
 ## 6. Ignore generated and private files
 
@@ -140,5 +151,6 @@ project-name/
 ├── package-lock.json
 ├── tsconfig.json
 └── src/
-    └── app.ts
+    ├── app.ts
+    └── server.ts
 ```

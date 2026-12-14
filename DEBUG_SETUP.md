@@ -1,6 +1,6 @@
 # Express + TypeScript debugging setup
 
-This is the short setup reference for this project and future Express + TypeScript projects. The current entry point is `src/app.ts`; it runs with `tsx`, listens on port `3000`, and uses ESM. `tsx`, TypeScript, and the required type packages are already installed. No extra dependency is needed here.
+This is the short setup reference for this project and future Express + TypeScript projects. The server entry point is `src/server.ts`; it connects to MongoDB and then listens on port `3000`. The Express routes are defined in `src/app.ts`. The project uses ESM, and `tsx`, TypeScript, and the required type packages are already installed. No extra dependency is needed here.
 
 ## 1. Dependencies
 
@@ -41,10 +41,10 @@ Merge these options into the project’s `tsconfig.json`, preserving its other s
 Keep existing scripts and add a script using the real entry point:
 
 ```json
-"debug:inspect": "node --inspect=127.0.0.1:9229 --enable-source-maps --import tsx src/app.ts"
+"debug:inspect": "node --inspect=127.0.0.1:9229 --enable-source-maps --import tsx src/server.ts"
 ```
 
-For a different project, replace `src/app.ts` with its entry file. Run with `npm run debug:inspect` (pnpm: `pnpm run debug:inspect`). Node Inspector listens locally on port `9229`.
+For a different project, replace `src/server.ts` with its server entry file. Run with `npm run debug:inspect` (pnpm: `pnpm run debug:inspect`). Node Inspector listens locally on port `9229`.
 
 ## 4. VS Code configuration
 
@@ -55,12 +55,12 @@ Create `.vscode/launch.json` in the project root. These profiles match this proj
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Express: Launch src/app.ts",
+      "name": "Express: Launch src/server.ts",
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "node",
       "runtimeArgs": ["--enable-source-maps", "--import", "tsx"],
-      "program": "${workspaceFolder}/src/app.ts",
+      "program": "${workspaceFolder}/src/server.ts",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "sourceMaps": true,
@@ -87,13 +87,13 @@ The **Launch** profile starts the app and debugger together. The **Attach** prof
 This is the workflow verified for this project:
 
 1. Stop any old app session. In terminals running `npm run dev` or `npm start`, press **Ctrl+C**. Only one app should use port `3000`.
-2. In a VS Code terminal, run `npm run debug:inspect`. Leave it running. Wait for both `Debugger listening on ...9229` and `Server running on http://localhost:3000`.
+2. In a VS Code terminal, run `npm run debug:inspect`. Leave it running. Wait for `Debugger listening on ...9229`, `MongoDB connected successfully`, and `Server running on port 3000`. The server does not listen until its MongoDB connection succeeds.
 3. Set a breakpoint on an executable line in `src/app.ts`.
 4. In **Run and Debug**, select **Express: Attach to port 9229** and press **F5**.
-5. In Postman, send **GET** `http://localhost:3000/api/products`. VS Code should pause at the breakpoint; press **F5** to continue and return the response.
+5. In Postman, send **GET** `http://localhost:3000/` or **POST** `http://localhost:3000/echo` with a JSON body. VS Code should pause at a breakpoint in the matching route in `src/app.ts`; press **F5** to continue.
 6. To finish, stop the VS Code debug session with **Shift+F5**, then stop the app terminal with **Ctrl+C**.
 
-Alternatively, stop any existing app process, select **Express: Launch src/app.ts**, and press **F5**. Don’t run this profile and `npm run debug:inspect` at the same time.
+Alternatively, stop any existing app process, select **Express: Launch src/server.ts**, and press **F5**. Don’t run this profile and `npm run debug:inspect` at the same time.
 
 ## 6. If it does not start or pause
 
@@ -102,7 +102,7 @@ Alternatively, stop any existing app process, select **Express: Launch src/app.t
 - **Breakpoint is hollow/unbound:** open the project root in VS Code, confirm `sourceMap` is enabled, and restart the debug session.
 - **Only `Debugger attached.` appears:** that confirms debugger connection, not that Express is listening. Check the VS Code terminal for the listening message or startup error before sending a request.
 
-For this app, Postman should use `GET http://localhost:3000/api/products`. There is no `.env` loader configured; the port is set in `src/app.ts`.
+For this app, use `GET http://localhost:3000/` or `POST http://localhost:3000/echo`. The server loads `.env` with `dotenv/config`, requires a working `MONGO_URI`, and currently uses port `3000` from `src/server.ts`.
 
 ## Reuse checklist
 
