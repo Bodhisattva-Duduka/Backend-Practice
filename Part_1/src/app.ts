@@ -61,7 +61,7 @@ app.use((req : Request, res : Response , next : NextFunction) => {
     console.log(`originalURL: ${req.originalUrl} method: ${req.method}`);
 
     next();
-})
+    })
 
 
 app.get("/api/products", (req: Request, res: Response) => {
